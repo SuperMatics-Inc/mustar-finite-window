@@ -1,4 +1,5 @@
 # Linear versus global stability in a Coulomb-penalized Matsubara spin chain
+Research record: [Linear versus global stability in a Coulomb-penalized Matsubara spin chain](https://supermatics.io/research/coulomb-spin-chain).
 
 Davis Rens, SuperMatics Inc. Software supplement for
 [SuperMatics-Inc/mustar-finite-window](https://github.com/SuperMatics-Inc/mustar-finite-window), version 1.0.0.
