@@ -1,0 +1,435 @@
+\documentclass{smtr}
+\newcommand\smtrdoi{10.5281/zenodo.24326111}
+\newcommand\smtrsupp{10.5281/zenodo.24326113}
+\usepackage{mathtools}
+\usepackage[numbers,sort]{natbib}
+\usepackage{placeins}
+\bibliographystyle{unsrtnat}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\AZ}{\mathcal A_Z}
+\newcommand{\HD}{\mathcal H_D}
+\newcommand{\normal}{\mathsf N}
+\newcommand{\Toep}{\mathsf T}
+\newcommand{\Han}{\mathsf H}
+\newcommand{\cert}{certified}
+\newcommand{\proved}{proved}
+\newcommand{\num}{numerical}
+\title{Linear versus global stability in a Coulomb-penalized Matsubara spin chain}
+\author{Davis Rens}
+\smtrnumber{SM-TR-2026-03}
+\smtrshorttitle{Linear versus global spin stability}
+% AFFILIATION: confirm with Davis at submission
+\smtraffiliation{SuperMatics Inc., Berkeley, California, USA}
+\smtremail{davisrens@gmail.com}
+\smtrorcid{0000-0001-5839-5197}
+\smtrabstract{A strong finite-window Coulomb penalty can separate linear and global normal-state stability in the unrestricted class of a Matsubara spin chain; we certify this at $\lambda=8$, $N_c=5$, $\mu^*=20$. For an Einstein kernel with a symmetric both-index Coulomb penalty, we prove that the two notions remain equivalent in the mirror sector, and give a sufficient two-form positivity criterion for unrestricted unit spins. An exact energy decomposition and interval arithmetic with infinite-tail bounds certify pseudopotential intervals on twenty fixed-index and sixteen fixed-frequency coupling/window cells. At the certified parameters, finite-support competitors have negative energy while the normal Hessian is strictly positive for every $T\ge1/40$; compactness yields a last global-stability boundary with separated nonnormal minimizers. Negative-energy states in this temperature range necessarily break the mirror relation. This unrestricted-spin counterexample has longitudinal reversals and an extreme pseudopotential, and does not predict a causal superconducting state or a physical first-order transition.}
+\smtrkeywords{Matsubara spin chain, Coulomb pseudopotential, global stability, interval arithmetic, discontinuous minimizers}
+\smtrmsc{82D55, 49J45, 47A75, 65G30}
+\smtrrepository{https://github.com/SuperMatics-Inc/mustar-finite-window}
+\begin{document}
+\maketitle
+
+\section{Overview}\label{sec:overview}
+Does a spin configuration that resists small perturbations also have the lowest energy? In this finite-window spin model the answer depends on which configurations can compete. That matters when a computation uses a positive Hessian to rule out a transition: the Hessian tests only nearby configurations, not finite changes across many sites.
+
+The model has an Einstein kernel and a transverse Coulomb penalty with the same cutoff on both kernel indices. The normal configuration is $\normal$. The mirror sector requires the two folded spin sequences $\xi$ and $\eta$ to agree. The unrestricted class $\AZ$ has weighted finite defect and allows nonplanar spins, mirror breaking, and longitudinal reversals. At dimensionless temperature $T$, $E_T(S)$ is the energy of a configuration $S$ relative to $\normal$; $Q_u$ tests pairing directions near $\normal$, and $G$ is a companion form in the energy decomposition. Positive semidefinite (PSD) means nonnegative on the entire form domain.
+
+In the mirror sector, the normal state is the unique global minimizer exactly when $Q_u$ is PSD. In the full class, PSD of both $Q_u$ and $G$ guarantees uniqueness. Figure~\ref{fig:reader-map} contrasts the mirror result with the unrestricted example. Table~\ref{tab:reader-results} collects the results and their conditions; Figure~\ref{fig:intervals} plots the sufficient ranges for the two cutoff families.
+
+At kernel strength $\lambda=8$, fixed Matsubara-index cutoff $N_c=5$, and Coulomb pseudopotential $u=\mu^*=20$, the normal Hessian is strictly positive for every $T\ge1/40$. Yet a finite-support competitor has lower energy at $T=1/40$. The last global-stability boundary $T_*$ lies in $(1/37,4/13]$. There, a distinct minimizer coexists with the normal state and stays a nonzero distance from it. Figure~\ref{fig:deeper-witnesses} shows three certified upper bounds for witnesses with 64 sites per folded half (128 sites on the full chain), with inverse temperature $t=1/T$.
+
+These are spin-model results, not evidence of a physical transition or a materials prediction. They give neither a universal instability temperature nor a no-flip result outside the certified regimes.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.96\linewidth]{../figures/readable-schematic.pdf}
+\caption{The mirror-sector theorem and the certified unrestricted example. Under the restriction $\eta=\xi$, positive semidefiniteness of $Q_u$ is equivalent to global minimality and uniqueness of $\normal$. In the unrestricted class, the certified example has a positive normal Hessian but an explicit lower-energy competitor. This schematic is not a physical phase diagram.}
+\label{fig:reader-map}
+\end{figure}
+
+\FloatBarrier
+\newpage
+For the cutoff grid, $\omega_c$ is the absolute frequency cutoff and $\Omega$ is the phonon frequency. Each cell certifies an interval with upper endpoint $u_1$; $T_b$ is the temperature of its finite negative direction. The linear, longitudinal and global thresholds $T_{\rm lin}$, $T_G$ and $T_{\rm tr}$ are the respective suprema of the temperatures at which $Q_u\ge0$, $G\ge0$ and $E_T\ge0$ fail on the model domains.
+
+\begin{table}[!ht]
+\caption{Results at a glance. The certified intervals are sufficient bounds, not optimal endpoints or interpolants.}\label{tab:reader-results}
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.58\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}@{}}
+\toprule
+Result and status & Conditions and conclusion & Where\\
+\midrule
+Mirror-sector equivalence; proved & Under the model definitions of Appendix~\ref{sec:model}, restrict to $\eta=\xi$: $Q_u$ is PSD iff $\normal$ is a global minimizer in that sector iff it is the unique minimizer. & Theorem~\ref{thm:mirror}\\
+Full-class uniqueness; proved & On the full class $\AZ$, if both $Q_u$ and $G$ are PSD, then $\normal$ is the unique global minimizer. & Theorem~\ref{thm:unique}\\
+Sufficient cutoff ranges; certified & If $T_{\rm lin}(u)>T_G$, then $T_{\rm tr}=T_{\rm lin}(u)$ and $\normal$ uniquely minimizes at every larger temperature. A finite direction with $Q_{u_1}(T_b)<0$ and $G(T)$ PSD for every $T\ge T_b$ ensures this for all $0\le u=\mu^*\le u_1$. The grid covers fixed $(\lambda,N_c)\in\{1,2,4,8\}\times\{1,2,5,10,20\}$ and fixed $(\lambda,\omega_c/\Omega)\in\{1,2,4,8\}\times\{3,5,10,20\}$, where $N_c(T)=\#\{n\ge0:(2n+1)\pi T<\omega_c\}$ for the second family. The search caps are $1$ and $2$, respectively. & Corollary~\ref{cor:threshold}; Appendix~\ref{app:grids}\\
+Last-boundary discontinuity; proved & Fix $N_c$. Suppose $0<T_1<T_2$, a finite-support witness has $E_{T_1}(S_0)<0$, a uniform gap $2Q_u(T)\ge\kappa I$ with $\kappa>0$ holds throughout $[T_1,T_2]$, and both $Q_u,G$ are PSD for every $T\ge T_2$. The last temperature $T_*$ of negative global energy in $[T_1,T_2]$ belongs to $(T_1,T_2]$. The normal state minimizes globally for $T\ge T_*$, uniquely for $T\ge T_2$, and strictly locally in $\ell^2$ on $[T_1,T_2]$. Negative states there, including minimizers approaching $T_*$ from below, stay uniformly separated by~\eqref{eq:separation}; a nonnormal minimizer coexists at $T_*$. All negative states for $T\ge T_1$ break $\eta=\xi$. & Theorem~\ref{thm:jump}\\
+Scope not established; open & No threshold in $\mu^*$, universal failure for positive repulsion, exact infinite-chain minimizer, or unique crossing is established; the result is not a materials or physical-transition claim. & Section~\ref{sec:scope}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Introduction}\label{sec:intro}
+Linear stability tests infinitesimal pairing fluctuations; global stability compares the normal state with every admissible configuration. The classical-spin formulation of isotropic Migdal-Eliashberg theory~\cite{YA2022} puts both questions in one variational problem. For attractive kernels, positivity can connect them. The Kiessling-Altshuler-Yuzbashyan (KAY) series~\cite{KAYI,KAYII,KAYIII} establishes zero-Coulomb linear critical-temperature bounds. We show that a finite-window Coulomb penalty can break the linear/global connection outside the mirror sector, as we certify at $\lambda=8$, $N_c=5$, $\mu^*=20$: a strictly positive normal Hessian need not exclude a distant lower-energy spin configuration. The zero-Coulomb uniqueness picture therefore does not extend to unrestricted repulsive spin models without additional hypotheses.
+
+Our companion manuscript, D.~Rens, \emph{Global uniqueness of the superconducting state in multiband and anisotropic Eliashberg models without Coulomb repulsion} (in preparation, SuperMatics), develops the zero-Coulomb uniqueness picture. The hidden-convexity paper, D.~Rens, \emph{Hidden convexity of the Eliashberg condensation energy: existence, uniqueness and continuity of the superconducting state} (submitted), treats a folded planar class. The companion bounds paper~\cite{RensBounds2026} proves spectral bounds and comparison principles for the linear critical temperature. None supplies a general unrestricted-spin global-stability theorem for repulsive kernels.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.92\linewidth]{../figures/readable-evidence.pdf}
+\caption{Certified upper bounds on the energy $E_T$ in~\eqref{eq:energy} for witnesses with 64 sites per folded half (128 sites on the full chain) at $\lambda=8$, $N_c=5$, and $u=20$. The horizontal coordinate is $t=1/T$; the markers give $E_{1/40}<-16.2437$, $E_{1/38}<-5.8103$, and $E_{1/37}<-1.0887$ after conservative rounding. These are rigorous upper bounds, not measurements or fitted values; markers are not joined and no interpolation is made. Source: \texttt{certificates/certify\_deeper.json}.}
+\label{fig:deeper-witnesses}
+\end{figure}
+The prior and concurrent literature already contains nonlinear Coulomb results. Siraj~\cite{Siraj2026} uses the same symmetric-window spin functional and a mean/difference identity, proves finite-window existence and compactness, and identifies failure of a nonnegative fold remainder. That work also establishes several Coulomb uniqueness and time-reversal-symmetry (TRS) reduction regimes. Kondratev~\cite{Kondratev2026} addresses the sharp spectral-moment bound for the linear-stability onset, while the Generalised Superintelligence (GSI) white paper~\cite{GSI2026} gives linear bounds and nonlinear no-flip exclusions. Table~\ref{tab:overlap} states the relevant boundaries of comparison. We make no priority claim.
+
+We reorganize the spin energy into mirror-even pairing, mirror-odd pairing, and longitudinal-defect terms. This identity proves equivalence of linear and global normal-state stability in the mirror sector and gives a sufficient two-form criterion for uniqueness in the full spin class. Infinite-tail interval bounds then certify sufficient pseudopotential intervals on fixed-index and fixed-frequency coupling/window cells. At $\lambda=8$, $N_c=5$, and $\mu^*=20$, they instead certify a last global-stability boundary with separated nonnormal minimizers despite a strictly positive normal Hessian for every $T\ge1/40$. Negative-energy states at these temperatures must break the mirror relation.
+
+The repulsive window is symmetric in both kernel indices. The counterexample keeps its Matsubara index window fixed, not its physical frequency cutoff; competitors may be nonplanar, mirror-breaking, and longitudinally reversed. Its discontinuity concerns spin minimizers in $\ell^2$, not a physical superconducting transition. Identity~\eqref{eq:I2} reorganizes an existing energy rather than introducing a new functional. We call a statement certified when interval arithmetic and explicit infinite-tail estimates establish its numerical hypotheses; statements described as numerical are floating-point explorations and are not certified.
+\paragraph{Organisation.} Sections~\ref{sec:proofs} and~\ref{sec:jump} state the stability and discontinuity results. Section~\ref{sec:certificates} presents the certificates, and Section~\ref{sec:scope} discusses their limits. Appendix~\ref{sec:model} defines the model, Appendix~\ref{app:proofs} contains the proofs and certificate estimates, and Appendix~\ref{app:grids} gives the exact sufficient limits.
+
+\begin{table}[t]
+\caption{Scope of prior/concurrent results and the distinction used here. These descriptions do not assert exhaustive priority.}\label{tab:overlap}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.20\textwidth}>{\raggedright\arraybackslash}p{.74\textwidth}@{}}
+\toprule
+Source & Relevant result and boundary of comparison\\
+\midrule
+Companion results & Zero-Coulomb nonlinear uniqueness and hidden convexity; linear spectral bounds~\cite{RensBounds2026}. Not unrestricted Coulomb global stability.\\
+Kondratev~\cite{Kondratev2026} & Sharp linear spectral-moment bound; not a general Coulomb thermodynamic theorem.\\
+Siraj~\cite{Siraj2026} & Same symmetric-window energy; exact decomposition; failed fold remainder; TRS reduction under a weighted Hankel-norm condition; high-temperature and small-repulsion uniqueness; finite-window existence.\\
+GSI~\cite{GSI2026} & Nonlinear exclusions for real/complex even-frequency no-flip solutions, as well as linear bounds; distinguishes index and frequency cutoffs. Flipped non-even competitors are outside those exclusions.\\
+Pimenov and Chubukov~\cite{PimenovChubukov2022} & Nonlinear mixed-frequency/TRS-breaking pairing in a modified pairing/self-energy setting; not ``linear only.'' No present-model certified global jump follows.\\
+Chou et al.~\cite{ChouEtAl2024} & Monte Carlo \emph{and analytic} spin-decimation RG/Morel-Anderson flow; an isotropic Coulomb update and even-frequency study, not this XY-penalty global theorem.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Headline stability statements}\label{sec:proofs}
+
+Write $\xi^\perp$ for the transverse part of $\xi$ and $\alpha_n=1-\xi_n^z$ for its longitudinal defect. The odd-sector quadratic form $Q^o$ controls this defect in the mirror sector. The forms and the weighted domain are defined in Appendix~\ref{sec:model}.
+
+\begin{theorem}[Mirror-sector equivalence]\label{thm:mirror}
+In the sector $\eta=\xi$,
+\[
+ E_T(S)=2Q_u(\xi^\perp)+2Q^o(\alpha).
+\]
+The following are equivalent: $Q_u$ is PSD; $\normal$ is a global minimizer in this sector; $\normal$ is its unique global minimizer.
+\end{theorem}
+The identity in this statement reduces the mirror-sector energy to a sign test; a signed finite tilt gives the converse. Proof in Appendix~\ref{app:proofs}.
+
+\begin{theorem}[Two-form uniqueness criterion]\label{thm:unique}
+If $Q_u$ and $G$ are PSD, then $\normal$ is the unique global minimizer in the full class $\AZ$.
+\end{theorem}
+The exact energy decomposition rules out nonnormal equality cases; proof in Appendix~\ref{app:proofs}.
+
+Let
+\begin{equation}\label{eq:thresholds}
+ T_{\rm lin}(u)=\sup\{T:Q_u(T)\text{ is not PSD}\},\quad
+ T_G=\sup\{T:G(T)\text{ is not PSD}\},
+\end{equation}
+with empty instability sets assigned threshold zero, and let $T_{\rm tr}=\sup\{T:\inf_{\AZ}E_T<0\}$. The high-temperature forms are positive because $\sum_{k\ge1}K_k\to0$, so these thresholds are finite.
+
+\begin{corollary}[Certified sufficient intervals]\label{cor:threshold}
+If $T_{\rm lin}(u)>T_G$, then $T_{\rm tr}=T_{\rm lin}(u)$ and $\normal$ is uniquely minimizing at every larger temperature. In particular, if a finite vector satisfies $Q_{u_1}(T_b)<0$ and $G(T)$ is PSD for every $T\ge T_b$, the conclusion holds for every $0\le u\le u_1$.
+\end{corollary}
+The certified grids below instantiate this sufficient criterion; proof in Appendix~\ref{app:proofs}.
+All results in this section are \proved; the interval computations of Section~\ref{sec:certificates} only establish their numerical hypotheses.
+No connectedness of the instability set, optimal endpoint formula, or continuity of minimizers follows from this corollary.
+
+\section{A discontinuity criterion in the unrestricted class}\label{sec:jump}
+
+\begin{theorem}[Last-boundary discontinuity]\label{thm:jump}
+For a fixed Matsubara-index cutoff $N_c$, suppose $0<T_1<T_2$, a finite-support witness has $E_{T_1}(S_0)<0$, $2Q_u(T)\ge\kappa I$ throughout $[T_1,T_2]$ for some $\kappa>0$, and $Q_u,G$ are PSD for every $T\ge T_2$. Set
+\[
+ \mathcal O=\{T\in[T_1,T_2]:\inf_{\AZ}E_T<0\},\qquad T_* =\sup\mathcal O.
+\]
+Then $T_*\in(T_1,T_2]$, $\normal$ is global for all $T\ge T_*$ and unique for $T\ge T_2$. It is a strict $\ell^2$ local minimizer on $[T_1,T_2]$. Negative-energy states on $[T_1,T_2]$, and negative-energy minimizers approaching $T_*$ from below, remain uniformly separated from $\normal$ by~\eqref{eq:separation}. A nonnormal global minimizer coexists with $\normal$ at $T_*$. Every negative-energy state at any $T\ge T_1$ breaks $\eta=\xi$.
+\end{theorem}
+The uniform separation estimate prevents minimizing states from approaching the normal configuration continuously at the last boundary; proof in Appendix~\ref{app:proofs}.
+
+The positive gap supplies the separation estimate. A fixed index window makes finite-support energies continuous in temperature. An absolute frequency cutoff can change the integer window at a crossing, so this continuity argument does not cover that family.
+
+The statement is deliberately a \emph{last-boundary} result: it does not prove that every temperature immediately below $T_*$ lies in $\mathcal O$. ``Discontinuous'' means a uniform nonzero $\ell^2$ separation of minimizers, not a certified entropy jump, latent heat, critical exponent, or unique wall profile.
+
+\section{Interval certificates and reproducible results}\label{sec:certificates}
+The certificates bound a finite block and the infinite tail separately. A floating-point factorization proposes a lower bound for the block; Arb interval arithmetic checks it, and summable kernel bounds control the tail. Subdivision covers whole temperature intervals, not just sampled temperatures. Appendix~\ref{app:proofs} gives the estimates.
+
+\subsection{Certified sufficient pseudopotential grid}
+Figure~\ref{fig:intervals} summarizes the certified sufficient limits; Tables~\ref{tab:grid} and~\ref{tab:omega} in Appendix~\ref{app:grids} give the exact rationals. In every fixed-index cell, \cert\ interval calculations establish a finite vector with $2Q_{u_1}(T_b)<0$ and positivity of $G$ for \emph{all} $T\ge T_b$. Corollary~\ref{cor:threshold} therefore proves $T_{\rm tr}=T_{\rm lin}(u)$ for every $u\in[0,u_1]$. These limits do not claim optimality, continuity at the transition, or a continuous range of $\lambda$. The exploratory search caps were $1$ for Table~\ref{tab:grid} and $2$ for Table~\ref{tab:omega}; an entry equal to its cap is not an identified optimal endpoint. Non-monotonic limits in window size reflect sufficient, non-optimal certificates rather than established non-monotonicity of a transition boundary.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../figures/certified-intervals.pdf}
+\caption{Certified sufficient pseudopotential intervals for equality of the linear and global negative-energy suprema. Each cell displays the limit $u_1$ of the certified interval $0\le\mu^*\le u_1$, at the indicated Einstein coupling $\lambda$. Panel (a) fixes the Matsubara index window $N_c$; panel (b) fixes the absolute frequency cutoff $\omega_c/\Omega$. Exact rationals are in Appendix~\ref{app:grids}, Tables~\ref{tab:grid} and~\ref{tab:omega}. Colours encode sufficient limits, not a phase boundary. Search caps are $1$ in (a) and $2$ in (b); capped values are not identified optimal endpoints. No interpolation between cells is asserted. Sources: \texttt{scripts/certify\_threshold.json} and \texttt{scripts/certify\_fixed\_omega.json}.}\label{fig:intervals}
+\end{figure}
+Floating root searches only propose $T_b$ and a vector; the Arb evaluation of that exact binary64 vector and temperature parameter supplies the negative-direction proof. A numerical crossing surrogate at $T_G$ is not identified with an optimal endpoint or used as a theorem.
+
+Four supplementary small-repulsion bracket calculations test the same certification method. Their floating block centers only propose temperatures and vectors; the reported signs and all-high-temperature bounds are checked in Arb. They are spin-model benchmarks, not physical validation.
+
+\subsection{Fixed absolute frequency cutoffs}\label{sec:fixedomega}
+The same sufficient argument applies with $N_c=N_c(T)$ pointwise. For each cell of Table~\ref{tab:omega}, interval arithmetic certifies a negative direction of $2Q_{u_1}(T_b)$ with the actual $N_c(T_b)$ and $G\ge0$ for all $T\ge T_b$. Here $G$ is independent of the Coulomb window. The chosen $T_b$ lies strictly inside a cutoff cell, so the negative direction persists on a right neighbourhood. Thus $T_{\rm lin}(u)>T_b$ for $0\le u\le u_1$, while negativity above $T_b$ implies a negative pairing direction by Theorem~\ref{thm:unique}. Below $T_b$ no additional negative temperature can increase either supremum. Together with the small-amplitude implication this proves equality of the linear and global negative-energy suprema for these fixed-frequency families. No continuity across cutoff jumps or monotonicity in $N_c$ is used. In particular both tables cover $0.1\le\mu^*\le0.2$.
+
+\subsection{Certified unrestricted-spin discontinuity}\label{sec:cx}
+Take $\lambda=8$, $N_c=5$, $u=20$, $T_1=1/40$ and $T_2=4/13$. The supplied witness has $40$ active sites on each folded half and is normal outside. The supplement specifies its $160$ exact binary64 angles, ordered as polar/azimuthal angles of $\xi$, then of $\eta$. Direct pair evaluation, independent of I2, accounts for the entire exterior interaction by the telescoping identity in Appendix~\ref{app:proofs}.
+
+The \cert\ bounds, rounded conservatively, are
+\begin{align}\label{eq:certnumbers}
+ E_{1/40}(S_0)&\in[-13.0703815797,-13.0703815795],\notag\\
+ 2Q_{20}(T)&\ge0.5018 I&& (1/40\le T\le4/13),\\
+ G(T)&\ge0.00328 I,\quad 2Q_{20}(T)\ge0.07829 I&& (T\ge4/13).\notag
+\end{align}
+The displayed positivity constants are rigorous lower bounds on the forms; the bound $L(T_1)<79.873$ below is rigorous but not sharp (it is an upper bound on the row-sum constant). None of these bounds estimates the true extremal values.
+The intermediate pairing cover has $81$ intervals in $t$; the high-temperature $G$ and $2Q_u$ covers have $27$ and $10$. With $L(T_1)<79.873$ and $\kappa=1/2$, Lemma~\ref{lem:separation} yields a uniform distance exceeding $0.0559$. Consequently Theorem~\ref{thm:jump} certifies a last global-stability boundary
+\[
+ T_*\in(1/37,4/13],
+\]
+with a separated nonnormal minimizing phase and a strictly locally stable normal state. In fact the normal Hessian is strictly positive at \emph{every} $T\ge0.025$, combining the two covers. The sharper lower endpoint follows from three further $64$-site certificates: their energies are less than $-16.2437$, $-5.8103$, and $-1.0887$ at $T=1/40,1/38,1/37$, respectively. Negativity persists above $1/37$ by continuity. The first also proves that $S_0$ is \emph{not} globally minimizing. These states were found by floating optimization, but their signs and the strict energy improvement are independently certified by direct Arb evaluation. Neither a narrow crossing nor the exact infinite-chain minimizer is identified.
+
+\section{Discussion}\label{sec:scope}
+The example shows that linear analysis alone is not a theorem of global stability in the unrestricted finite-window spin model at the certified parameters; no threshold in $\mu^*$ is established. It does \emph{not} show failure for every positive repulsion: the certified intervals in Table~\ref{tab:grid} establish the opposite in their stated regime.
+
+\subsection{Cutoff dependence}
+At $T=0.025$, $N_c=5$ corresponds to a representative frequency cutoff $\omega_c=10\pi T\simeq0.7853982$, below the phonon frequency. Keeping \emph{the same witness} and $u=20$, but using absolute cutoffs $5\Omega$ or $10\Omega$, gives $N_c=32$ or $64$ at this temperature. Independent direct Arb evaluation gives positive energies, rounded here,
+\[
+ E_{\omega_c=5\Omega}(S_0)\simeq2861.7458651,\qquad
+ E_{\omega_c=10\Omega}(S_0)\simeq3168.9583059.
+\]
+Their signs are \cert; the displayed decimals are rounded calculated values. They rule out this witness for those cutoffs, not every conceivable competitor. Table~\ref{tab:omega} supplies sufficient small-repulsion results for fixed frequency cutoffs, but no unrestricted-spin discontinuity at those cutoffs is established.
+
+\subsection{Longitudinal reversals and physical admissibility}
+The first eight positive-frequency $z$ components of the witness are, to six decimals,
+\[
+ \begin{split}
+ &(-0.993992,-0.980817,-0.947988,-0.868653,\\
+ &\hspace{12mm}-0.683400,-0.154565,0.067510,0.266146).
+ \end{split}
+\]
+Exactly the six lowest positive frequencies have negative $z$ components; the sixth lies outside the Coulomb window. These are certified signs of the specified configuration, not experimental observations. The witness is in $\AZ$ but outside the conventional causal/no-flip class with $Z_n>0$. Under the usual Matsubara Green-function parametrization, a reversed positive-frequency longitudinal spin has the wrong sign of $\omega_n Z_n$ for a causal nonnegative-spectral-measure fermion Green function. A global transverse phase rotation cannot remove the longitudinal reversal or the mirror mismatch. None of this proves that \emph{every} negative-energy competitor must be noncausal.
+
+\subsection{A no-flip sufficient criterion and search}
+The proved no-flip criterion in Appendix~\ref{app:proofs} allows the longitudinal form $G$ to have negative directions, provided its negative contribution is small enough relative to the pairing gap and the odd-sector bound. This can improve on $G\ge0$, but is sufficient, not necessary. Floating weighted finite-block calculations at $N_c=5,u=20$ suggest sufficient-criterion temperature limits $T_{\rm NF}$ near $0.02219,0.06928,0.14888$ for $\lambda=2,4,8$, respectively; these are \num, not infinite-chain certificates.
+
+A separate \num\ search used $\lambda\in\{1,2,4,8\}$ and $N_c\in\{1,2,3,5,10\}$. We used $u\in\{0.1,0.2,0.5,1,2,5,20\}$ and temperatures $1.001,1.01,1.05,1.2$ times a floating linear endpoint, retaining only temperatures below the corresponding floating $T_G$. All $240$ retained cells had nonnegative best no-flip energies in the multistart search. Unrestricted multistart searches found negative energies in $20$ cells, all at $u=20$ and $\lambda=4$ or $8$. Absence of a found no-flip competitor is not a proof of absence. The unresolved question is whether a causal/no-flip counterexample exists outside the certified sufficient regimes. By Theorem~\ref{thm:mirror}, any such state above linear stability must break the mirror relation, whether or not it has longitudinal flips.
+
+\subsection{No physical free-energy or materials conclusion}
+The value $\mu^*=20$ is unphysical as a conventional retarded pseudopotential. More importantly, equality of the infimum of this unrestricted spin functional with a physical repulsive-channel free energy has not been proved. Attractive-kernel transfer arguments cannot simply be carried over: the transverse interaction $K_{n-m}-u\chi_n\chi_m$ has the one-site value $K_0-u=8-20=-12$ inside the window and is not positive. This does not make the spin energy unbounded, nor does it imply an unbounded electronic Hamiltonian. It limits the variational interpretation. We claim no latent heat, no exact domain-wall minimizer, no physical first-order superconducting transition, and no materials relevance.
+
+\subsection{Compatibility with existing theorems}
+The zero-Coulomb KAY results~\cite{KAYI,KAYII,KAYIII} and companion results do not concern this parameter regime and unrestricted mirror-breaking competitor. Siraj's sufficient weighted Hankel-norm condition for TRS reduction is not met by this counterexample, while his high-temperature and sufficiently small-repulsion conclusions do not assert uniqueness at the present extreme parameters. GSI's nonlinear exclusions assume even-frequency no-flip solutions; this witness satisfies neither restriction. Thus no KAY, Siraj, or GSI theorem is contradicted.
+
+\section{Evidence and formalization scope}\label{sec:verification}
+\subsection{Evidence levels and reproducibility}
+No experimental or measured values occur here. The selective Lean~4 formalization checks finite-support/block versions of the odd-square identity, I2, sufficient positivity, mirror comparison, an abstract Schur-tail lemma, and conditional threshold-set implications. It does not formalize infinite-sum identification, the $\AZ$ extension, compactness, attainment or the separated coexistence argument. The supplement specifies these limits; the entire paper is not machine checked.
+
+A separately implemented verifier checks independent energy enclosures, temperature covers and $21$ negative-control input/claim perturbations among $87$ tasks. These perturbations are not code mutation testing. Its positivity check uses interval kernel bounds and a residual-certified shifted Cholesky bound with an explicit binary64 roundoff allowance, not an assumption that numerical eigenvalues are exact. This numerical-library error model is part of its trust base. Primary certificates use Arb. The machine-checked finite-dimensional statements depend only on the standard Lean axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The four supplementary small-repulsion calculations are spin-model brackets, not physical validation.
+
+\FloatBarrier
+
+\section{Disclosure}\label{sec:llm}
+D.R.\ conceived and directed the programme, selected and framed the problems, orchestrated the research and the verification, wrote and edited the manuscript extensively, and reviewed the full manuscript and its arguments in depth. He takes responsibility for the final work. This research used Anthropic Claude Opus~5.5 and Claude Sonnet~5.5 agents, and OpenAI GPT-6.1 Sol for independent validation. LLM-based agents generated the proofs, computer-assisted certificates, implementations, Lean sources and manuscript drafts and edits, and performed the independent validation. Model identities are reported as configured; they do not independently establish the underlying deployment. Model agreement is not a proof. No LLM is an author.
+
+\section*{Declarations}
+\subsection*{Funding}
+This work was conducted at SuperMatics Inc.
+\subsection*{Competing interests}
+The author is a founder of SuperMatics Inc., which develops software and computational methods for superconductivity and materials.
+\subsection*{Data and code availability}
+This technical report has DOI \texttt{\smtrdoi}. No experimental data were generated. The software supplement, DOI \texttt{\smtrsupp}, is associated with \url{https://github.com/SuperMatics-Inc/mustar-finite-window}. It contains the certificate algorithms, exact inputs, numerical outputs, selective Lean sources and instructions for reproducing the computations.
+\subsection*{Author contribution}
+The author's contribution and substantive AI use are stated in Section~\ref{sec:llm}.
+\appendix
+\section{Setting}\label{sec:model}
+Set $\Omega=k_B=1$, $\omega_j=(2j+1)\pi T$, $v=1/(2\pi T)$, and
+\begin{equation}\label{eq:kernel}
+ K_k=\frac{\lambda v^2}{v^2+k^2},\qquad \lambda>0,\quad k\ge0.
+\end{equation}
+Each $j\in\mathbb Z$ carries $S_j\in\mathbb S^2$, and $\normal_j=\operatorname{sgn}(\omega_j)e_z$. Fold the chain by
+\[
+ \xi_n=S_n,\qquad \eta_n=M S_{-n-1},\qquad M=\operatorname{diag}(1,1,-1),\quad n\ge0.
+\]
+Thus $\normal$ has $\xi_n=\eta_n=e_z$. Let $w_n=2n+1$, $\chi_n=\mathbf1_{n<N_c}$, $u=\mu^*\ge0$, and $N_c\in\NN$. The dimensionless normal-subtracted spin energy is
+\begin{align}\label{eq:energy}
+ E_T(S)={}&\sum_n w_n(2-\xi_n^z-\eta_n^z)\notag\\
+ &+\sum_{n<m}K_{m-n}(2-\xi_n\cdot\xi_m-\eta_n\cdot\eta_m)\notag\\
+ &-\sum_{n,m}K_{n+m+1}(1+\xi_n^\perp\cdot\eta_m^\perp-\xi_n^z\eta_m^z)\notag\\
+ &+\frac u2\left|\sum_{n<N_c}(\xi_n^\perp+\eta_n^\perp)\right|^2.
+\end{align}
+The repulsion is transverse (XY), not isotropic Heisenberg. The admissible class is explicitly
+\begin{equation}\label{eq:domain}
+ \AZ=\left\{S:\sum_{j\in\mathbb Z}|2j+1|(1-\normal_j\cdot S_j)<\infty\right\}.
+\end{equation}
+Write $\alpha_n=1-\xi_n^z$, $\beta_n=1-\eta_n^z$. Then $0\le\alpha_n,\beta_n\le2$ and $\sum w_n(\alpha_n+\beta_n)<\infty$. The mirror/TRS sector means precisely $\eta=\xi$; all symmetry conclusions refer to this specified spin relation.
+
+Define $\Lambda_n=\sum_{k=1}^nK_k$, $L=\sum_{k\ge1}K_k$, $c_n=w_n+2\Lambda_n$, and the operators
+\[
+ \Toep_{nm}=\mathbf1_{n\ne m}K_{|n-m|},\quad
+ \Han_{nm}=K_{n+m+1},\quad W=\Toep+\Han.
+\]
+The closed quadratic forms have domain $\HD=\{a:\sum_n w_n|a_n|^2<\infty\}$:
+\begin{align}\label{eq:forms}
+ 2Q_u(a)&=\sum_nc_na_n^2-\ip a{Wa}+2u(\chi\cdot a)^2,\notag\\
+ 2Q^o(a)&=\sum_nc_na_n^2-\ip a{(\Toep-\Han)a},\\
+ G(a)&=\sum_nc_na_n^2-\ip a{\Toep a}=Q_0(a)+Q^o(a).\notag
+\end{align}
+Forms on transverse two-vectors act componentwise. All references to positive semidefiniteness (PSD) mean nonnegativity on this infinite-dimensional form domain, not positivity of a finite principal block alone.
+
+\subsection{Correct normalization and the two cutoff conventions}\label{sec:normalization}
+The linearized equation corresponding to~\eqref{eq:energy} is the \emph{symmetric both-index} equation
+\begin{equation}\label{eq:linear}
+ Z_n\Delta_n=\pi T\sum_{m\in\mathbb Z}
+ [K_{n-m}-\mu^*\chi_n\chi_m]\frac{\Delta_m}{|\omega_m|},
+\end{equation}
+where $\chi_j=\mathbf1_{-N_c\le j<N_c}$ on the full chain. The outer $\chi_n$ is essential. The frequently used summed-index-only convention $K_{n-m}-\mu^*\chi_m$ is a different equation and is not the Hessian of this energy.
+
+At the normal state, $|\omega_n|Z_n/(\pi T)=w_n+K_0+2\Lambda_n$ for $n\ge0$. Put $x_n=\Delta_n/|\omega_n|$. For mirror-even $x$, folding~\eqref{eq:linear} and cancelling $K_0x_n$ gives
+\[
+ c_nx_n=(Wx)_n-2\mu^*\chi_n(\chi\cdot x).
+\]
+This is the zero-mode equation for $2Q_u$, with $u=\mu^*$. Omitting the outer cutoff would instead produce a Coulomb force at every output index, including $n\ge N_c$.
+
+A fixed integer $N_c$ is \emph{not} a fixed frequency cutoff. For an absolute cutoff $\omega_c$ one must use
+\[
+ N_c(T)=\#\{n\ge0:(2n+1)\pi T<\omega_c\}.
+\]
+A representative cutoff for our fixed-index family is $\omega_c(T)=2\pi TN_c$, which varies with $T$. No monotonicity in window size transfers the results to fixed $\omega_c$: the square of a partial sum can either increase or decrease when signed components are added. Section~\ref{sec:fixedomega} instead certifies fixed-frequency cells directly.
+
+\subsection{Domains, coercivity, and compactness}\label{sec:compact}
+The kernel is summable; $\Toep$ and $\Han$ are bounded on $\ell^2$ by row-sum estimates. The sphere constraint gives $|\xi_n^\perp|^2=2\alpha_n-\alpha_n^2\le2\alpha_n$ and $\alpha_n^2\le2\alpha_n$, and similarly for $\eta,\beta$. Thus all variables in the forthcoming identities lie in $\HD$. Finite-support deviations are a form core, and truncating $S-\normal$ converges in the weighted defect norm. This justifies all rearrangements and approximation of negative-energy states by finite witnesses.
+
+For completeness, existence need not be inferred from a numerical minimization. Put $r_n=\sum_m\Han_{nm}=L-\Lambda_n$. The cross-bond expression in~\eqref{eq:energy} is at most $2(\alpha_n+\beta_m)$, since $\alpha_n\beta_m\ge0$ and $|\xi_n^\perp||\eta_m^\perp|\le\alpha_n+\beta_m$. The same-side and Coulomb terms are nonnegative. Therefore
+\[
+ E_T(S)\ge\sum_n(w_n-2r_n)(\alpha_n+\beta_n)
+ \ge\tfrac12\sum_nw_n(\alpha_n+\beta_n)-C_T.
+\]
+The last step uses $r_n\to0$ and $\alpha_n+\beta_n\le4$ on a finite initial block. Constants are uniform on compact positive-temperature intervals. Bounded weighted defect makes deviations precompact in $\ell^2$. Since $1-\normal_j\cdot S_j=|S_j-\normal_j|^2/2$, strong $\ell^2$ convergence implies $\ell^1$ convergence of defects; bounded diagonal and quadratic interaction terms are continuous. For $T_k\to T_*>0$, the kernels converge in $\ell^1$ under a uniform $C/k^2$ majorant, so interaction operators and diagonals converge in norm. The weighted Zeeman sum is lower semicontinuous. This proves existence and joint temperature/state compactness, consistent with~\cite[Supplement B, Lemma~10.11]{Siraj2026}.
+
+\section{Proofs and supporting identities}\label{app:proofs}
+\subsection{Odd-sector positivity and the exact identity}
+\begin{lemma}[Odd-sector positivity]\label{lem:odd}
+For $D_{nm}=K_{|n-m|}-K_{n+m+1}$, $n\ne m$, one has $D_{nm}\ge0$, $\sum_{m\ne n}D_{nm}=2\Lambda_n+K_{2n+1}$, and
+\begin{equation}\label{eq:odd}
+ 2Q^o(a)=\sum_nw_na_n^2+\tfrac12\sum_{n\ne m}D_{nm}(a_n-a_m)^2\ge\|a\|_2^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Monotonicity of $K$ gives the sign. The Toeplitz row sum is $\Lambda_n+L$; the off-diagonal Hankel row sum is $L-\Lambda_n-K_{2n+1}$. Subtraction gives the row identity. Expanding the squares gives~\eqref{eq:odd}, including the positive diagonal Hankel contribution. The same zero-repulsion row identity and rearrangement mechanism appear in the hidden-convexity companion identified in Section~\ref{sec:intro}.
+\end{proof}
+\begin{proposition}[Identity I2]\label{prop:I2}
+Set $P=(\xi^\perp+\eta^\perp)/2$ and $R=(\xi^\perp-\eta^\perp)/2$. For every $S\in\AZ$,
+\begin{equation}\label{eq:I2}
+ E_T(S)=2Q_u(P)+2Q^o(R)+\tfrac12G(\alpha)+\tfrac12G(\beta)+\ip\alpha{\Han\beta}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Expand $1-\xi_n\cdot\xi_m=\alpha_n+\alpha_m-\alpha_n\alpha_m-\xi_n^\perp\cdot\xi_m^\perp$ and the cross bond as $\alpha_n+\beta_m-\alpha_n\beta_m+\xi_n^\perp\cdot\eta_m^\perp$. The coefficient of $\alpha_n$ or $\beta_n$ is $c_n$. The identity $2\alpha_n=|\xi_n^\perp|^2+\alpha_n^2$ splits this linear contribution into transverse and longitudinal quadratic parts. The longitudinal terms give $G(\alpha)/2+G(\beta)/2+\ip\alpha{\Han\beta}$. Substituting $\xi^\perp=P+R$, $\eta^\perp=P-R$ in the transverse part cancels the mixed Hankel terms by symmetry and yields $2Q_u(P)+2Q^o(R)$. Truncation extends the finite-support algebra to~\eqref{eq:domain}.
+\end{proof}
+\subsection{Proofs of the headline stability statements}
+\paragraph{Mirror-sector equivalence.}
+\begin{proof}
+In~\eqref{eq:I2}, $R=0$ and $\beta=\alpha$; then $G(\alpha)+\ip\alpha{\Han\alpha}=2Q^o(\alpha)$. PSD gives $E\ge\|\alpha\|_2^2$, with equality only at $\normal$. Conversely, a negative form direction may be chosen finitely supported. A signed planar tilt $\theta_n=\varepsilon a_n$ gives $E=2\varepsilon^2Q_u(a)+O(\varepsilon^4)<0$. No common phase or no-flip restriction is used.
+\end{proof}
+\paragraph{Full-class uniqueness.}
+\begin{proof}
+Every summand in~\eqref{eq:I2} is nonnegative, since $\alpha,\beta\ge0$ and $\Han$ is entrywise strictly positive. Equality forces $R=0$ and either $\alpha=0$ or $\beta=0$. Suppose $\beta=0$. Then $\eta^\perp=0$ and $R=0$ give $\xi^\perp=0$, so $\alpha_n\in\{0,2\}$. Weighted admissibility makes its support finite. Equality also gives $G(\alpha)=0$. Cauchy-Schwarz for the PSD form implies $G(\alpha,e_n)=0$ for every $n$. For $n$ outside the support this pairing is $-\sum_mK_{|n-m|}\alpha_m<0$ unless $\alpha=0$. Thus $S=\normal$. This argument includes semidefinite boundary cases.
+\end{proof}
+\paragraph{Certified sufficient intervals.}
+\begin{proof}
+Above $T_{\rm lin}(u)>T_G$, both forms are PSD, so Theorem~\ref{thm:unique} applies. Negative finite directions occur arbitrarily close below the linear supremum and give negative energy by the tilt in Theorem~\ref{thm:mirror}. For the second assertion, $Q_u$ is nondecreasing in $u$. Negativity at $T_b$ persists slightly above $T_b$, so $T_{\rm lin}(u)>T_b\ge T_G$.
+\end{proof}
+The last step uses right-continuity at $T_b$: the window is constant on a sufficiently short interval $[T_b,T_b+\varepsilon)$, whether the index is fixed or defined by the strict frequency cutoff.
+
+\subsection{Separation lemma and last-boundary proof}
+\begin{lemma}[Separation]\label{lem:separation}
+Suppose $2Q_u\ge\kappa I$ with $\kappa>0$ and set $\kappa'=\min(1,\kappa)$. Every nonnormal $S$ with $E_T(S)\le0$ satisfies
+\begin{equation}\label{eq:separation}
+ \|S-\normal\|_{\ell^2(\mathbb Z)}\ge
+ \delta(T):=\min\left\{\sqrt2,\sqrt{\frac{\kappa'}{2L(T)}}\right\}.
+\end{equation}
+\end{lemma}
+\paragraph{Separation lemma.}
+\begin{proof}
+The distance squared is $2\sum_n(\alpha_n+\beta_n)$. If a defect exceeds one, this is greater than two. Otherwise $\alpha_n\le|\xi_n^\perp|^2$ and $\beta_n\le|\eta_n^\perp|^2$. Put $a=\|\xi^\perp\|_2^2$, $b=\|\eta^\perp\|_2^2$; then $\|\alpha\|_2^2\le a^2$ and $\|\beta\|_2^2\le b^2$. Since $\|\Toep\|\le2L$, $G(f)\ge-2L\|f\|_2^2$. Identity~\eqref{eq:I2} and Lemma~\ref{lem:odd} give
+\[
+ E_T(S)\ge\frac{\kappa'}2(a+b)-L(a^2+b^2)
+ \ge(a+b)\left[\frac{\kappa'}2-L(a+b)\right].
+\]
+For a nonnormal state in this case, $a+b>0$; hence nonpositive energy requires $a+b\ge\kappa'/(2L)$. The distance squared is at least $a+b$.
+\end{proof}
+\paragraph{Last-boundary discontinuity.}
+\begin{proof}
+A negative state has a negative finite-support approximation. Its energy varies continuously with positive temperature, so $\mathcal O$ is relatively open. It contains $T_1$ and not $T_2$; hence $T_*>T_1$, and $T_*\notin\mathcal O$. Above its supremum and above $T_2$ the stated global conclusions follow. On $[T_1,T_2]$, Lemma~\ref{lem:separation} excludes every nonnormal nonpositive-energy state from a uniform ball, since $L(T)\le L(T_1)$. This also proves strict local minimality. Choose $T_k\in\mathcal O$ tending to $T_*$ and minimizing states at $T_k$. Uniform coercivity and Appendix~\ref{sec:compact} give a strongly $\ell^2$ convergent subsequence. Lower semicontinuity yields energy at most zero at $T_*$, which must equal zero there; separation keeps the limit nonnormal. For $T\ge T_1$, the hypotheses give $Q_u(T)\ge0$: use the strict bound on $[T_1,T_2]$ and the PSD assumption above $T_2$. Theorem~\ref{thm:mirror} therefore excludes mirror-symmetric negative-energy states for $T\ge T_1$, without implying any such exclusion below $T_1$.
+\end{proof}
+
+\subsection{A sufficient no-flip bound}
+Write $\|a\|_w^2=\sum_nw_n|a_n|^2$. If $2Q_u\ge\kappa_w\|\cdot\|_w^2$ and $G\ge-\gamma_w\|\cdot\|_w^2$ with $\gamma_w\ge0$, then every no-flip configuration ($\xi_n^z,\eta_n^z\ge0$) satisfies the \proved\ bound
+\[
+ E_T(S)\ge(\kappa_w-\gamma_w)\|P\|_w^2
+                   +(1-\gamma_w)\|R\|_w^2.
+\]
+Indeed $\alpha,\beta\in[0,1]$ imply $\alpha^2\le|\xi^\perp|^2$ and $\beta^2\le|\eta^\perp|^2$; use I2, the weighted odd bound in~\eqref{eq:odd}, and $\ip\alpha{\Han\beta}\ge0$. Strict positive coefficients force the normal state.
+
+\subsection{Infinite-tail certification method}
+For a normal exterior beyond the $N$ active sites per folded half, the direct-pair witness energy accounts for every exterior bond through the identity
+\[
+ \sum_{m\ge N}(K_{m-n}-K_{m+n+1})=\sum_{k=N-n}^{N+n}K_k,
+ \qquad 0\le n<N.
+\]
+There is no discarded interaction tail in the witness energy.
+
+For $A=2Q_u$ or $G$, split the form at $M>N_c$ into a finite block and an infinite tail. Write $\rho_n=\sum_{m\ge M}|A_{nm}|$, $b_m=\sum_{n<M}|A_{nm}|$, and $d_m=A_{mm}-\sum_{m'\ne m}|A_{mm'}|$. Weighted AM-GM on block/tail couplings and ordinary AM-GM inside the tail give, for $0<\theta\le1$,
+\begin{equation}\label{eq:tail}
+ a^TAa\ge a_B^T(A_{BB}-\theta\operatorname{diag}\rho)a_B
+ +\sum_{m\ge M}[d_m-(\theta^{-1}-1)b_m]a_m^2.
+\end{equation}
+All Coulomb entries are inside the block. For $S(K)=\sum_{k\ge K}K_k$ the integral estimate is
+\[
+ S(K)\le K_K+\lambda v\arctan(v/K).
+\]
+For $2Q_u$, $d_m=w_m-2S(m+1)$, $\rho_n\le S(M-n)+S(M+n+1)$, and $b_m\le S(1)+S(M+1)$. For $G$, the corresponding bounds are $d_m=w_m-S(m+1)$, $\rho_n\le S(M-n)$, and $b_m\le S(1)$. These estimates account for the entire infinite tail.
+
+Use $t=1/T$. Each $K_k$ is increasing in $t$, so endpoint interval hulls enclose all finite-block matrices on a closed temperature interval; tail penalties use the largest $t$. A floating Cholesky factor $F$ and shift $c$ merely propose a certificate. Arb encloses the symmetric residual $R=B-cI-FF^T$ and proves
+\[
+ \lambda_{\min}(B)\ge c-\max_i\sum_j|R_{ij}|.
+\]
+Strictly positive lower bounds for both this block expression and the tail coefficient in~\eqref{eq:tail} prove the infinite-dimensional assertion. Adaptive subdivision covers a whole $t$ interval, not a mesh of temperatures. Inclusion of $t=0$ supplies every sufficiently high temperature by the continuous limiting kernel. The certificate arithmetic uses 128-bit Arb; the separately implemented scope calculation uses 256 bits.
+\section{Exact rational sufficient limits}\label{app:grids}
+Tables~\ref{tab:grid} and~\ref{tab:omega} give the exact rational limits summarized in Figure~\ref{fig:intervals}. These are sufficient, non-optimal intervals. The search caps were $1$ for the fixed-index family and $2$ for the fixed-frequency family.
+
+\begin{table}[ht]
+\caption{Certified sufficient limits $u_1$ for the fixed-index model. Each cell covers $0\le\mu^*\le u_1$. The search cap is $1$; entries at the cap are not identified optimal endpoints.}\label{tab:grid}
+\centering
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+$\lambda\backslash N_c$ &1&2&5&10&20\\\midrule
+1&1&1&$11/20$&$2/5$&$7/20$\\
+2&1&$9/10$&$11/20$&$3/5$&1\\
+4&1&$17/20$&$7/10$&1&1\\
+8&1&$17/20$&$17/20$&1&1\\\bottomrule
+\end{tabular*}
+\end{table}
+\begin{table}[ht]
+\caption{Certified sufficient limits $u_1$ for fixed $\omega_c/\Omega$. Each cell covers $0\le u\le u_1$. The search cap is $2$; entries at the cap are not identified optimal endpoints.}\label{tab:omega}
+\centering
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+$\lambda\backslash(\omega_c/\Omega)$&3&5&10&20\\\midrule
+1&$2/5$&$9/20$&$13/20$&$23/20$\\
+2&$3/5$&$13/20$&$6/5$&2\\
+4&$7/10$&$3/4$&$13/10$&2\\
+8&$17/20$&$3/4$&$9/10$&2\\\bottomrule
+\end{tabular*}
+\end{table}
+\FloatBarrier
+\bibliography{refs}
+\end{document}

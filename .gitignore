@@ -7,3 +7,5 @@ __pycache__/
 *.log.tmp
 logs/
 figures/*.png
+!figures/readable-*.png
+/_readable/
