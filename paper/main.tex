@@ -4,6 +4,7 @@
 \usepackage{mathtools}
 \usepackage[numbers,sort]{natbib}
 \usepackage{placeins}
+\usepackage{float}
 \bibliographystyle{unsrtnat}
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}
@@ -52,7 +53,7 @@ These are spin-model results, not evidence of a physical transition or a materia
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=0.96\linewidth]{../figures/readable-schematic.pdf}
-\caption{The mirror-sector theorem and the certified unrestricted example. Under the restriction $\eta=\xi$, positive semidefiniteness of $Q_u$ is equivalent to global minimality and uniqueness of $\normal$. In the unrestricted class, the certified example has a positive normal Hessian but an explicit lower-energy competitor. This schematic is not a physical phase diagram.}
+\caption{The mirror-sector theorem and the certified unrestricted example. Under the restriction $\eta=\xi$, positive semidefiniteness of $Q_u$ is equivalent to global minimality and uniqueness of $\normal$. In the unrestricted class, the certified example has a positive normal Hessian but an explicit lower-energy competitor. The schematic summarizes Theorem~\ref{thm:mirror} and Section~\ref{sec:cx}; it is not a physical phase diagram.}
 \label{fig:reader-map}
 \end{figure}
 
@@ -98,7 +99,7 @@ We reorganize the spin energy into mirror-even pairing, mirror-odd pairing, and 
 The repulsive window is symmetric in both kernel indices. The counterexample keeps its Matsubara index window fixed, not its physical frequency cutoff; competitors may be nonplanar, mirror-breaking, and longitudinally reversed. Its discontinuity concerns spin minimizers in $\ell^2$, not a physical superconducting transition. Identity~\eqref{eq:I2} reorganizes an existing energy rather than introducing a new functional. We call a statement certified when interval arithmetic and explicit infinite-tail estimates establish its numerical hypotheses; statements described as numerical are floating-point explorations and are not certified.
 \paragraph{Organisation.} Sections~\ref{sec:proofs} and~\ref{sec:jump} state the stability and discontinuity results. Section~\ref{sec:certificates} presents the certificates, and Section~\ref{sec:scope} discusses their limits. Appendix~\ref{sec:model} defines the model, Appendix~\ref{app:proofs} contains the proofs and certificate estimates, and Appendix~\ref{app:grids} gives the exact sufficient limits.
 
-\begin{table}[t]
+\begin{table}[H]
 \caption{Scope of prior/concurrent results and the distinction used here. These descriptions do not assert exhaustive priority.}\label{tab:overlap}
 \small
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{.20\textwidth}>{\raggedright\arraybackslash}p{.74\textwidth}@{}}
@@ -168,7 +169,7 @@ The certificates bound a finite block and the infinite tail separately. A floati
 \subsection{Certified sufficient pseudopotential grid}
 Figure~\ref{fig:intervals} summarizes the certified sufficient limits; Tables~\ref{tab:grid} and~\ref{tab:omega} in Appendix~\ref{app:grids} give the exact rationals. In every fixed-index cell, \cert\ interval calculations establish a finite vector with $2Q_{u_1}(T_b)<0$ and positivity of $G$ for \emph{all} $T\ge T_b$. Corollary~\ref{cor:threshold} therefore proves $T_{\rm tr}=T_{\rm lin}(u)$ for every $u\in[0,u_1]$. These limits do not claim optimality, continuity at the transition, or a continuous range of $\lambda$. The exploratory search caps were $1$ for Table~\ref{tab:grid} and $2$ for Table~\ref{tab:omega}; an entry equal to its cap is not an identified optimal endpoint. Non-monotonic limits in window size reflect sufficient, non-optimal certificates rather than established non-monotonicity of a transition boundary.
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{../figures/certified-intervals.pdf}
 \caption{Certified sufficient pseudopotential intervals for equality of the linear and global negative-energy suprema. Each cell displays the limit $u_1$ of the certified interval $0\le\mu^*\le u_1$, at the indicated Einstein coupling $\lambda$. Panel (a) fixes the Matsubara index window $N_c$; panel (b) fixes the absolute frequency cutoff $\omega_c/\Omega$. Exact rationals are in Appendix~\ref{app:grids}, Tables~\ref{tab:grid} and~\ref{tab:omega}. Colours encode sufficient limits, not a phase boundary. Search caps are $1$ in (a) and $2$ in (b); capped values are not identified optimal endpoints. No interpolation between cells is asserted. Sources: \texttt{scripts/certify\_threshold.json} and \texttt{scripts/certify\_fixed\_omega.json}.}\label{fig:intervals}
