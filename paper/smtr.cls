@@ -12,6 +12,7 @@
 \RequirePackage{graphicx,booktabs,tabularx}
 \RequirePackage{xcolor}
 \RequirePackage{titlesec,fancyhdr}
+\RequirePackage{float}
 \RequirePackage{hyperref}
 \definecolor{smtrblue}{HTML}{1F3B73}
 \hypersetup{colorlinks=true,linkcolor=smtrblue,citecolor=smtrblue,
