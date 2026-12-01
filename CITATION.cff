@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite this version of the software and the accompanying report."
+message: "Please cite the software supplement and the accompanying report. The revised 16-page manuscript PDF is at paper/main.pdf in this repository; see BUILD.md for its checksum. The DOIs identify the archived versions."
 title: "Supplement to Linear versus global stability in a Coulomb-penalized Matsubara spin chain"
 authors:
   - family-names: Rens
